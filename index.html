@@ -11,7 +11,7 @@
 <meta property="og:title" content="Hafezi Optics Lab · Interactive 3D tour">
 <meta property="og:description" content="Walk through the lab, switch lasers and trace the light from the optical table to the cryostat.">
 <meta property="og:url" content="https://pranshoo.github.io/hafezi-optics-lab/">
-<meta property="og:image" content="https://pranshoo.github.io/hafezi-optics-lab/preview.jpg?v=dual4">
+<meta property="og:image" content="https://pranshoo.github.io/hafezi-optics-lab/preview.jpg?v=pumps5">
 <meta property="og:image:width" content="1600">
 <meta property="og:image:height" content="900">
 <meta property="og:image:alt" content="Two parallel Bluefors stations connected by a shared laser table">
@@ -83,7 +83,7 @@ dialog .icon{position:absolute;right:14px;top:14px}
 dl{margin:0;display:grid;grid-template-columns:1.1fr 1fr}
 dt,dd{margin:0;border-top:1px solid #ffffff1a;padding:9px 0;font-size:13px}
 dd{color:var(--ice);text-align:right}
-#load{background:linear-gradient(#07101999,#071019d9),url('preview.jpg?v=dual4') center/cover!important}#watch{color:#89f0d8;position:absolute;bottom:18%;font-size:16px}#load{position:fixed;inset:0;display:grid;place-items:center;background:#0d1720;transition:opacity .45s;z-index:10}
+#load{background:linear-gradient(#07101999,#071019d9),url('preview.jpg?v=pumps5') center/cover!important}#watch{color:#89f0d8;position:absolute;bottom:18%;font-size:16px}#load{position:fixed;inset:0;display:grid;place-items:center;background:#0d1720;transition:opacity .45s;z-index:10}
 #load.done{opacity:0;pointer-events:none}
 #loading{letter-spacing:.12em;text-transform:uppercase;font-size:11px;line-height:1.6;max-width:85%;text-align:center}
 #loading:before{display:block;content:"";width:27px;height:27px;border:2px solid #89f0d839;border-top-color:var(--ice);margin:0 auto 20px;border-radius:50%;animation:load 1.2s linear infinite}
@@ -240,6 +240,11 @@ button:disabled{opacity:.44;cursor:default}
 #kitRays button[aria-pressed=true]{box-shadow:inset 0 0 0 1px var(--tint)}
 #presets{margin:0 0 9px}
 #kitInfo{line-height:1.38!important}
+#toggleProbe{width:100%;height:32px;border-radius:8px;border:1px solid var(--hair);font-size:12px;justify-content:space-between;background:#ffffff0a}
+#toggleProbe::after{content:'Off';color:#b0c0ca}
+#toggleProbe[aria-pressed=true]{background:#80efce12;border-color:#80efce66}
+#toggleProbe[aria-pressed=true]::after{content:'On';color:var(--ice)}
+#presets button[aria-pressed=true]{box-shadow:inset 0 0 0 1px var(--ice)}
 #legend button[data-ray="exc"]:before{background:linear-gradient(to right,#ff8056 50%,#ffd353 50%)}
 </style>
 </head>
@@ -303,13 +308,13 @@ button:disabled{opacity:.44;cursor:default}
 <div id="laserDock" class="hud">
 <div class="glass destbar" aria-label="Choose a laser destination">
 <span class="assignHint">Route to</span>
-<button data-target="0" class="destination" id="pickA" aria-label="Choose laser for Bluefors A" aria-controls="laserMenu" aria-expanded="false"><b>A</b><span>M²</span><svg viewBox="0 0 16 16"><path d="m4 6 4 4 4-4"/></svg></button>
+<button data-target="0" class="destination" id="pickA" aria-label="Choose laser for Bluefors A" aria-controls="laserMenu" aria-expanded="false"><b>A</b><span>Chameleon + OPO</span><svg viewBox="0 0 16 16"><path d="m4 6 4 4 4-4"/></svg></button>
 <button class="swap" id="exchange" title="Exchange the two table outputs" aria-label="Exchange the table outputs"><svg viewBox="0 0 24 24"><path d="M4 8h15l-4-4m5 12H5l4 4"/></svg></button>
-<button data-target="1" class="destination" id="pickB" aria-label="Choose laser for Bluefors B" aria-controls="laserMenu" aria-expanded="false"><b>B</b><span>OPA 2</span><svg viewBox="0 0 16 16"><path d="m4 6 4 4 4-4"/></svg></button>
+<button data-target="1" class="destination" id="pickB" aria-label="Choose laser for Bluefors B" aria-controls="laserMenu" aria-expanded="false"><b>B</b><span>M²</span><svg viewBox="0 0 16 16"><path d="m4 6 4 4 4-4"/></svg></button>
 </div>
 <aside id="laserMenu" class="glass" hidden>
 <div class="title"><strong id="laserTitle">Bluefors A</strong><button id="closeLasers" class="icon" aria-label="Close laser selector"><svg viewBox="0 0 24 24"><path d="M5 5l14 14M5 19 19 5"/></svg></button></div>
-<p id="menuHint"></p><div id="presets"><button id="tripleBtn">Two pumps + probe</button><button id="pairBtn">Paired OPAs</button></div><div id="tableKeys" class="sourceKeys"></div>
+<p id="menuHint"></p><div id="presets"><button id="dualBtn">Two pumps</button><button id="tripleBtn">Two pumps + probe</button><button id="pairBtn">OPA pair</button></div><div id="tableKeys" class="sourceKeys"></div>
 <div id="localKeys"><strong>Local to A</strong><div id="localPair" class="sourceKeys"></div></div>
 <div id="menuActions"><button id="locateLaser">Find laser ↗</button><button id="closeBeam">Block input</button></div>
 </aside>
@@ -317,10 +322,11 @@ button:disabled{opacity:.44;cursor:default}
 <div id="beamTip" hidden></div><div class="glass" id="routeNotice" role="status" hidden></div>
 <div id="shutter"></div>
 <aside class="glass hud" id="routing" hidden aria-label="Optical paths">
-<div class="title"><strong>Optical paths</strong><button id="resetPath" title="Restore A · M² and B · OPA 2">Reset</button><button id="closePaths" class="icon" aria-label="Close optical paths"><svg viewBox="0 0 24 24"><path d="M5 5l14 14M5 19 19 5"/></svg></button></div>
-<label id="presetLabel">Experiment<select id="experiment"><option value="single">Independent inputs</option><option value="threeA">Two pumps + probe · A</option><option value="threeB">Two pumps + probe · B</option><option value="pair">Paired OPAs · A</option></select></label>
+<div class="title"><strong>Optical paths</strong><button id="resetPath" title="Restore A · Chameleon + OPO, B · M²">Reset</button><button id="closePaths" class="icon" aria-label="Close optical paths"><svg viewBox="0 0 24 24"><path d="M5 5l14 14M5 19 19 5"/></svg></button></div>
+<label id="presetLabel">Experiment<select id="experiment"><option value="single">Independent inputs</option><option value="twoA">Two pumps · A</option><option value="twoB">Two pumps · B</option><option value="threeA">Two pumps + probe · A</option><option value="threeB">Two pumps + probe · B</option><option value="pair">Paired OPAs · A</option></select></label>
 <section id="kitPanel" hidden>
 <div id="kitViews"></div><p id="kitInfo"></p>
+<button id="toggleProbe" hidden aria-pressed="false">FemtoWHITE probe</button>
 <div id="kitRays"></div>
 </section>
 <div id="stationInputs">
@@ -416,7 +422,7 @@ button:disabled{opacity:.44;cursor:default}
 <p>The model combines the lab photos and schematic with manufacturer drawings. Equipment positions, internal stages, folds and clearances are approximate. Beam colors indicate function. The common path and AOM branches are separated slightly for visibility.</p>
 </dialog>
 <div id="load"><div id="loading">Preparing the lab</div><a href="tour.mp4" id="watch" hidden>Watch the 40-second film</a><noscript><a style="color:#89f0d8" href="tour.mp4">Enable JavaScript to explore in 3D, or watch the film</a></noscript></div>
-<script defer src="lab.js?v=dual4"></script>
-<script defer src="player.js?v=dual4"></script>
+<script defer src="lab.js?v=pumps5"></script>
+<script defer src="player.js?v=pumps5"></script>
 </body>
 </html>

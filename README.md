@@ -4,7 +4,7 @@
 
 A 3D interpretation of two parallel Bluefors stations and the shared laser table between them.
 
-The viewer opens in night mode. Press **L** to switch lighting. Choose **A** or **B**, then click a laser head or pick an output from the menu. Each table output feeds one station at a time. Click the [HeNe or W lamp](https://pranshoo.github.io/hafezi-optics-lab/#hene) to insert its mirror on A. Click again to restore the incoming beam.
+The viewer opens in Fly mode with night lighting. The delayed Chameleon and OPO beams meet on the lower table and feed A. M² feeds B. The FemtoWHITE probe starts off. Switch it on in **Optical paths** or click the fiber head. Press **L** to switch lighting. Choose **A** or **B**, then click a laser head or pick an output from the menu. Each table output feeds one station at a time. Click the [HeNe or W lamp](https://pranshoo.github.io/hafezi-optics-lab/#hene) to insert its mirror on A. Click again to restore the incoming beam. [Both local sources stay mounted even with paired OPAs](https://pranshoo.github.io/hafezi-optics-lab/#opa-sources).
 
 Open **Optical paths → Experiment** to change the setup.
 
