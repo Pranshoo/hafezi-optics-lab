@@ -11,7 +11,7 @@
 <meta property="og:title" content="Hafezi Optics Lab · Interactive 3D tour">
 <meta property="og:description" content="Walk through the lab, switch lasers and trace the light from the optical table to the cryostat.">
 <meta property="og:url" content="https://pranshoo.github.io/hafezi-optics-lab/">
-<meta property="og:image" content="https://pranshoo.github.io/hafezi-optics-lab/preview.jpg">
+<meta property="og:image" content="https://pranshoo.github.io/hafezi-optics-lab/preview.jpg?v=dual4">
 <meta property="og:image:width" content="1600">
 <meta property="og:image:height" content="900">
 <meta property="og:image:alt" content="Two parallel Bluefors stations connected by a shared laser table">
@@ -83,7 +83,7 @@ dialog .icon{position:absolute;right:14px;top:14px}
 dl{margin:0;display:grid;grid-template-columns:1.1fr 1fr}
 dt,dd{margin:0;border-top:1px solid #ffffff1a;padding:9px 0;font-size:13px}
 dd{color:var(--ice);text-align:right}
-#load{background:linear-gradient(#07101999,#071019d9),url('preview.jpg') center/cover!important}#watch{color:#89f0d8;position:absolute;bottom:18%;font-size:16px}#load{position:fixed;inset:0;display:grid;place-items:center;background:#0d1720;transition:opacity .45s;z-index:10}
+#load{background:linear-gradient(#07101999,#071019d9),url('preview.jpg?v=dual4') center/cover!important}#watch{color:#89f0d8;position:absolute;bottom:18%;font-size:16px}#load{position:fixed;inset:0;display:grid;place-items:center;background:#0d1720;transition:opacity .45s;z-index:10}
 #load.done{opacity:0;pointer-events:none}
 #loading{letter-spacing:.12em;text-transform:uppercase;font-size:11px;line-height:1.6;max-width:85%;text-align:center}
 #loading:before{display:block;content:"";width:27px;height:27px;border:2px solid #89f0d839;border-top-color:var(--ice);margin:0 auto 20px;border-radius:50%;animation:load 1.2s linear infinite}
@@ -187,6 +187,60 @@ nav button{padding:0 12px;height:40px;font-size:12px}
 @media(max-width:770px){.routingOpen #navigation,.routingOpen #travel{display:none}#navigation{top:66px;left:13px}.modebar button{padding:0 8px;gap:5px}.modebar{padding:3px}.modebar button svg{width:15px}#travel{bottom:111px;left:13px}#stick{height:82px;width:82px}#floorMap{width:185px}.hint{font-size:10px}}
 @media(max-height:590px){#navigation{top:64px}#travel{bottom:78px}#floorMap{width:160px}#floorMap .mapFooter{display:none}body:has(#floorMap:not([hidden])) #travel{display:none}}
 @media(max-height:430px){#floorMap{position:fixed;top:63px;left:calc(50% - 77px);width:152px}.modebar button{height:26px}.modebar button:not(.icon) svg{display:none}}
+
+#laserDock{position:fixed;right:clamp(15px,3vw,42px);top:88px;display:flex;flex-direction:column;align-items:flex-end;gap:10px;z-index:3;pointer-events:none}
+#laserDock>*{pointer-events:auto}
+.destbar{display:flex;align-items:center;gap:2px;padding:4px;border-radius:14px}
+.assignHint{color:#d1dce5;font-size:11px;margin:0 8px 0 10px}
+.destbar button{height:33px;font-size:12px;gap:8px;padding:0 9px}
+.destination b,.stationTag{font-size:11px;font-weight:720;color:var(--station);border:1px solid color-mix(in srgb,var(--station) 52%,transparent);background:#090e1790;border-radius:6px;display:grid;place-items:center;width:20px;height:20px}
+[data-target="0"]{--station:#ff8c65}
+[data-target="1"]{--station:#ffcf59}
+.destination[aria-pressed=true],.stationTag[aria-pressed=true]{background:color-mix(in srgb,var(--station) 17%,#0c141d);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--station) 55%,transparent);color:#fff}
+.destination[aria-pressed=true] b,.stationTag[aria-pressed=true]{color:#14202c;background:var(--station)}
+.destination svg{width:12px;color:#b7c6d2}
+.destbar .swap{padding:0 5px;color:#b2c5d6}
+button:disabled{opacity:.44;cursor:default}
+#laserMenu{width:min(294px,92vw);background:#0b1721f7;padding:11px 14px 10px;border-radius:16px;overflow:auto;max-height:calc(100dvh - 248px);scrollbar-width:thin}
+#laserMenu p{font-size:12px;line-height:1.45;color:#c4cfda;margin:4px 0 10px}
+.sourceKeys{display:grid;grid-template-columns:1fr 1fr;gap:5px}
+.sourceKeys button{height:35px;background:#9bcbee10;border:1px solid #a9cae115;border-radius:8px;font-size:12px;justify-content:space-between;padding:0 10px}
+.sourceKeys button:hover,#menuActions button:hover{background:#ffffff21}
+.sourceKeys button[aria-pressed=true]{background:#80efce12;border-color:var(--ice);color:var(--ice)}
+.sourceKeys button small{font-size:10px;color:#adc2cd}
+.sourceKeys button[aria-pressed=true] small{color:inherit}
+#localKeys{border-top:1px solid var(--hair);margin:11px 0 0;padding-top:9px}
+#localKeys strong{display:block;margin:0 0 8px;font-size:11px;font-weight:600;color:#c5d7e1}
+#menuActions{display:flex;justify-content:space-between;align-items:center;margin:7px 0 0}
+#menuActions button{height:30px;font-size:12px;color:var(--ice);padding:0 7px}
+#menuActions #closeBeam{color:#ffc8b3}
+#stationInputs{margin:7px 0 9px;display:grid;gap:6px}
+.inputRow{display:flex;gap:6px}
+.inputRow select{flex:1;max-width:none;font-size:12px}
+.inputRow button{height:32px;width:32px;padding:0;font-size:13px}
+.inputRow .locate{font-size:17px;background:#ffffff0f}
+#routeNotice,#beamTip{position:fixed;pointer-events:none;z-index:6;font-size:12px;border-radius:10px;padding:9px 13px;color:#f2fff9;background:#0b1721f2}
+#beamTip{border:1px solid #bde2df55;box-shadow:0 4px 16px #0004}
+#routeNotice{bottom:132px;left:50%;transform:translateX(-50%);line-height:1.5;width:max-content;max-width:min(90vw,530px);text-align:center;border-color:#99efce66}
+#routeNotice b{color:var(--ice)}
+.tour #laserDock,.clean #laserDock,.routingOpen #laserDock,.planning #laserDock,.clean #beamTip,.tour #beamTip,.clean #routeNotice{display:none}
+@media(max-width:1000px){#laserDock{top:82px}.destbar button{height:30px;padding:0 7px}.assignHint{display:none}}
+@media(max-width:770px){#laserDock{top:66px;right:13px}.destbar button{gap:5px}.destbar{padding:3px}.destbar .swap{padding:0 2px}#routeNotice{bottom:104px}}
+@media(max-width:625px){#laserDock{top:110px;left:13px;right:auto;align-items:flex-start}#laserMenu{max-height:calc(100dvh - 251px)}body:has(#floorMap:not([hidden])) #laserDock,body:has(#shareBox:not([hidden])) #laserDock{display:none}}
+@media(max-height:540px){#laserMenu{position:fixed;top:64px;right:12px;max-height:calc(100dvh - 77px)}#routeNotice{bottom:84px}}
+
+#presetLabel{display:flex;gap:4px;flex-direction:column;align-items:flex-start!important}
+#presetLabel select{width:100%;max-width:none;color:#c5ffe9}
+#kitPanel{padding:8px 0;border-block:1px solid var(--hair)}
+#kitViews,#presets,#kitRays{display:flex;gap:4px;flex-wrap:wrap}
+#kitViews button,#presets button,#kitRays button{font-size:11px;flex:auto;background:#81f2dd14;color:var(--ice);height:30px;padding:0 6px;border-radius:7px}
+#kitViews button:hover,#presets button:hover{background:#81f2dd2b}
+#kitRays{margin-top:6px}
+#kitRays button{background:#ffffff0a;color:var(--tint);height:26px}
+#kitRays button[aria-pressed=true]{box-shadow:inset 0 0 0 1px var(--tint)}
+#presets{margin:0 0 9px}
+#kitInfo{line-height:1.38!important}
+#legend button[data-ray="exc"]:before{background:linear-gradient(to right,#ff8056 50%,#ffd353 50%)}
 </style>
 </head>
 <body>
@@ -205,7 +259,7 @@ nav button{padding:0 12px;height:40px;font-size:12px}
 <button class="icon" id="beams" aria-label="Beam paths" title="Beam paths (B)" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M3 6h14L7 18h14M2 3v6M22 15v6M14 3l6 6M4 15l6 6"/></svg></button>
 <button id="shell" aria-label="Cutaway" title="Show or hide the vacuum jacket (C)" aria-pressed="false"><svg viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="7.5" ry="3"/><path d="M4.5 5v14c0 4 15 4 15 0V5M12 8v14m0-5q6 0 7.5-2.5M12 13q6 0 7.5-2.5"/></svg><span>Cutaway</span></button>
 <span class="divider"></span>
-<button class="icon" id="dim" aria-label="Dim room lights" title="Dim lights (L)" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M20.6 14A9 9 0 0 1 10 3.4 9 9 0 1 0 20.6 14Z"/><path d="M17.5 3v5m-2.5-2.5h5"/></svg></button>
+<button class="icon" id="dim" aria-label="Night mode" title="Night mode (L)" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M20.6 14A9 9 0 0 1 10 3.4 9 9 0 1 0 20.6 14Z"/><path d="M17.5 3v5m-2.5-2.5h5"/></svg></button>
 </div>
 <div class="cluster glass">
 <button class="icon" id="help" aria-label="Navigation help" title="Navigation help (?)"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.3 9a2.7 2.7 0 1 1 4.2 2.3c-1.25.78-1.5 1.29-1.5 2.3M12 17v.02"/></svg></button>
@@ -246,14 +300,35 @@ nav button{padding:0 12px;height:40px;font-size:12px}
 <div class="vertical glass"><button title="Rise (E)" aria-label="Rise" data-lift="1"><svg viewBox="0 0 24 24"><path d="M12 20V4m-7 7 7-7 7 7"/></svg></button><button title="Go down (Q)" aria-label="Descend" data-lift="-1"><svg viewBox="0 0 24 24"><path d="M12 4v16m-7-7 7 7 7-7"/></svg></button></div>
 </div>
 <div id="focusMark" hidden></div>
+<div id="laserDock" class="hud">
+<div class="glass destbar" aria-label="Choose a laser destination">
+<span class="assignHint">Route to</span>
+<button data-target="0" class="destination" id="pickA" aria-label="Choose laser for Bluefors A" aria-controls="laserMenu" aria-expanded="false"><b>A</b><span>M²</span><svg viewBox="0 0 16 16"><path d="m4 6 4 4 4-4"/></svg></button>
+<button class="swap" id="exchange" title="Exchange the two table outputs" aria-label="Exchange the table outputs"><svg viewBox="0 0 24 24"><path d="M4 8h15l-4-4m5 12H5l4 4"/></svg></button>
+<button data-target="1" class="destination" id="pickB" aria-label="Choose laser for Bluefors B" aria-controls="laserMenu" aria-expanded="false"><b>B</b><span>OPA 2</span><svg viewBox="0 0 16 16"><path d="m4 6 4 4 4-4"/></svg></button>
+</div>
+<aside id="laserMenu" class="glass" hidden>
+<div class="title"><strong id="laserTitle">Bluefors A</strong><button id="closeLasers" class="icon" aria-label="Close laser selector"><svg viewBox="0 0 24 24"><path d="M5 5l14 14M5 19 19 5"/></svg></button></div>
+<p id="menuHint"></p><div id="presets"><button id="tripleBtn">Two pumps + probe</button><button id="pairBtn">Paired OPAs</button></div><div id="tableKeys" class="sourceKeys"></div>
+<div id="localKeys"><strong>Local to A</strong><div id="localPair" class="sourceKeys"></div></div>
+<div id="menuActions"><button id="locateLaser">Find laser ↗</button><button id="closeBeam">Block input</button></div>
+</aside>
+</div>
+<div id="beamTip" hidden></div><div class="glass" id="routeNotice" role="status" hidden></div>
 <div id="shutter"></div>
 <aside class="glass hud" id="routing" hidden aria-label="Optical paths">
-<div class="title"><strong>Optical paths</strong><button id="resetPath" title="Restore M² and Michelson">Reset</button><button id="closePaths" class="icon" aria-label="Close optical paths"><svg viewBox="0 0 24 24"><path d="M5 5l14 14M5 19 19 5"/></svg></button></div>
-<label>Shared laser<select id="source">
-<option value="m2">M² SolsTiS</option><option value="opa1">Astrella → OPA 1</option><option value="opa2">Astrella → OPA 2</option><option value="cham">Chameleon</option><option value="tsu">Tsunami</option><option value="opo">OPO</option></select></label>
+<div class="title"><strong>Optical paths</strong><button id="resetPath" title="Restore A · M² and B · OPA 2">Reset</button><button id="closePaths" class="icon" aria-label="Close optical paths"><svg viewBox="0 0 24 24"><path d="M5 5l14 14M5 19 19 5"/></svg></button></div>
+<label id="presetLabel">Experiment<select id="experiment"><option value="single">Independent inputs</option><option value="threeA">Two pumps + probe · A</option><option value="threeB">Two pumps + probe · B</option><option value="pair">Paired OPAs · A</option></select></label>
+<section id="kitPanel" hidden>
+<div id="kitViews"></div><p id="kitInfo"></p>
+<div id="kitRays"></div>
+</section>
+<div id="stationInputs">
+<div class="inputRow"><button data-target="0" class="stationTag" title="Aim table clicks at A">A</button><select id="inputA" aria-label="Source for Bluefors A"></select><button class="locate" data-find="0" aria-label="Find source A" title="Go to source A">↗</button></div>
+<div class="inputRow"><button data-target="1" class="stationTag" title="Aim table clicks at B">B</button><select id="inputB" aria-label="Source for Bluefors B"></select><button class="locate" data-find="1" aria-label="Find source B" title="Go to source B">↗</button></div>
+</div>
 <label id="pumpRow" hidden>OPO pump<select id="pump"><option value="cham">Chameleon</option><option value="tsu">Tsunami</option></select></label>
-<label>Input to A<select id="local"><option value="shared">Shared laser</option><option value="hene">HeNe · 632.8 nm</option><option value="white">W · white light</option></select></label>
-<label>Return at A<select id="returnPath"><option value="mic">Michelson</option><option value="direct">Direct bypass</option></select></label>
+<label id="returnRow">Return at A<select id="returnPath"><option value="mic">Michelson</option><option value="direct">Direct bypass</option></select></label>
 <p id="bInput"></p>
 <div class="rule"></div>
 <div class="title"><strong>Trace light</strong><button id="allRays">Show all</button></div>
@@ -276,6 +351,8 @@ nav button{padding:0 12px;height:40px;font-size:12px}
 <p>Drag to move a carriage. Select its name to bring the optics into view.</p>
 <div><button data-stage="0">Michelson ↗</button><output for="scan0">0 mm</output></div>
 <input type="range" id="scan0" aria-label="Michelson stage displacement in millimetres" min="-140" max="90" value="0" step="1">
+<div id="chamStage"><button data-stage="3">Chameleon ↗</button><output for="scan3">0 mm</output></div>
+<input type="range" id="scan3" aria-label="Chameleon stage displacement in millimetres" min="-95" max="47" value="0" step="1">
 <div><button data-stage="1">OPA 1 ↗</button><output for="scan1">0 mm</output></div>
 <input type="range" id="scan1" aria-label="OPA 1 stage displacement in millimetres" min="-145" max="62" value="0" step="1">
 <div><button data-stage="2">OPA 2 ↗</button><output for="scan2">0 mm</output></div>
@@ -314,6 +391,8 @@ nav button{padding:0 12px;height:40px;font-size:12px}
 <button class="icon" id="dismiss" aria-label="Close help"><svg viewBox="0 0 24 24"><path d="M5 5l14 14M5 19 19 5"/></svg></button>
 <h2>Explore the lab</h2>
 <dl>
+<dt>Switch a source</dt><dd>Choose A or B, then click a laser</dd>
+<dt>Night mode</dt><dd>L</dd>
 <dt>Walk / fly / orbit</dt><dd>G / V / O</dd>
 <dt>Look around or orbit</dt><dd>Drag</dd>
 <dt>Move to another aisle</dt><dd>Floor map (M)</dd>
@@ -330,13 +409,14 @@ nav button{padding:0 12px;height:40px;font-size:12px}
 <dt>Hide controls</dt><dd>H</dd>
 <dt>Reset camera and tour</dt><dd>1</dd>
 </dl>
+<p>Use A or B to set the destination for table clicks. Choosing an output already in use exchanges the feeds. Click the HeNe or W lamp to insert its mirror at A. Click it again to restore A’s table feed. Double-click to inspect without switching.</p>
 <p>Walk stays at eye level in the aisles. Fly travels in the direction you’re looking. Hold E or Q to change height. Double-click an object to orbit around it, or double-click the floor to walk there. A movement key or the joystick releases the orbit.</p>
 <p>Drag during the film to switch to live 3D at the same viewpoint. Resume tour returns to that moment. Choose Inside to examine the gold stages or use Cutaway to remove the jacket from any view.</p>
 <p>Use Optical paths (P) to switch the shared laser, the local source at A or the Michelson arm. Toggle labels (N) and select a name to inspect that component. Press B to hide the light paths.</p>
 <p>The model combines the lab photos and schematic with manufacturer drawings. Equipment positions, internal stages, folds and clearances are approximate. Beam colors indicate function. The common path and AOM branches are separated slightly for visibility.</p>
 </dialog>
 <div id="load"><div id="loading">Preparing the lab</div><a href="tour.mp4" id="watch" hidden>Watch the 40-second film</a><noscript><a style="color:#89f0d8" href="tour.mp4">Enable JavaScript to explore in 3D, or watch the film</a></noscript></div>
-<script defer src="lab.js"></script>
-<script defer src="player.js"></script>
+<script defer src="lab.js?v=dual4"></script>
+<script defer src="player.js?v=dual4"></script>
 </body>
 </html>
