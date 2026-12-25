@@ -1,0 +1,267 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0d1720">
+<title>Hafezi Optics Lab  /  Interactive tour</title>
+<meta name="description" content="Explore two Bluefors dilution refrigerators, follow the laser beams and move the optical delay stages in an interactive 3D lab.">
+<link rel="canonical" href="https://pranshoo.github.io/hafezi-optics-lab/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Hafezi Optics Lab · Interactive 3D tour">
+<meta property="og:description" content="Walk through the lab, switch lasers and trace the light from the optical table to the cryostat.">
+<meta property="og:url" content="https://pranshoo.github.io/hafezi-optics-lab/">
+<meta property="og:image" content="https://pranshoo.github.io/hafezi-optics-lab/preview.jpg">
+<meta property="og:image:width" content="1600">
+<meta property="og:image:height" content="900">
+<meta property="og:image:alt" content="Two parallel Bluefors stations connected by a shared laser table">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="mark.svg">
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--ice:#89f0d8;--muted:#c3cdd3;--hair:#ffffff27;--glass:rgba(13,23,31,.87)}
+body{margin:0;background:#0d1720;color:#fff;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;overflow:hidden;font-size:14px;-webkit-font-smoothing:antialiased;user-select:none}
+#lab{display:block;width:100%;height:100%;position:fixed;inset:0;cursor:grab;touch-action:none;outline:none}
+#lab.down{cursor:grabbing}
+#film{pointer-events:none;position:fixed;inset:0;width:100%;height:100%;object-fit:contain;background:#07121b;opacity:0;transition:opacity .2s ease}
+.cinema #film{opacity:1;transition:none}
+.tour #slate:after{content:"Drag to explore";font-size:12px;font-weight:450;margin-left:8px;border-left:1px solid #ffffff55;padding-left:16px}
+@media(max-width:510px){.tour #slate:after{display:none}}
+.hud{transition:opacity .3s}
+#shade{position:fixed;inset:0;pointer-events:none;background:linear-gradient(to bottom,rgba(6,14,21,.63),transparent 20%,transparent 73%,rgba(6,14,21,.6))}
+header{position:fixed;left:clamp(15px,3vw,42px);top:max(25px,env(safe-area-inset-top));right:clamp(15px,3vw,42px);display:flex;gap:12px;align-items:center;justify-content:space-between;pointer-events:none}
+.brand,.tools,.cluster,button,nav,#seek,.hint,#slate{display:flex;align-items:center}
+.brand{gap:14px;text-shadow:0 2px 12px #091019b5}
+.brand strong{display:block;letter-spacing:-.035em;font-size:clamp(18px,1.5vw,24px);font-weight:570}
+.brand small{display:block;margin-top:5px;font-size:10px;font-weight:550;letter-spacing:.17em}
+.mark{width:40px;height:40px;filter:drop-shadow(0 2px 8px #0006)}
+button{font:inherit;justify-content:center;font-size:13px;white-space:nowrap;gap:8px;padding:0 13px;color:#e3e9ed;border:0;background:transparent;height:38px;cursor:pointer;border-radius:10px;font-weight:510;transition:background .18s,color .18s;letter-spacing:-.005em;-webkit-tap-highlight-color:transparent}
+button svg{width:17px;height:17px;stroke:currentColor;stroke-width:1.65;fill:none;stroke-linejoin:round;stroke-linecap:round;flex-shrink:0}
+button:hover{background:#ffffff19;color:#fff}
+button:active{background:#ffffff32}
+button:focus-visible,input:focus-visible{outline:2px solid var(--ice);outline-offset:2px}
+button[aria-pressed=true]{color:var(--ice);background:#8fffd416}
+.glass{background:var(--glass);border:1px solid var(--hair);box-shadow:0 6px 28px #05101d30,inset 0 1px #ffffff0a;backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
+.tools{gap:8px;pointer-events:auto}
+.cluster{gap:1px;padding:4px;border-radius:14px}
+.icon{width:38px;padding:0}
+.divider{width:1px;background:var(--hair);height:22px;margin:0 4px;flex-shrink:0}
+footer{position:fixed;bottom:max(22px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);max-width:calc(100vw - 24px);display:flex;flex-direction:column;align-items:center;gap:12px}
+nav{gap:4px;border-radius:18px;padding:7px;max-width:100%}
+nav button{border-radius:11px;height:42px;padding:0 15px;gap:9px}
+#stations{display:flex;gap:2px;align-items:center}
+#stations [aria-current=true]{color:#fff;background:#ffffff20}
+#stations svg{color:#bdccd4}
+#stations [aria-current=true] svg{color:var(--ice)}
+#play{background:var(--ice);color:#0d2d29;font-weight:615;min-width:112px}
+#play:hover{background:#b8ffea}
+#play svg{fill:currentColor;stroke:none}
+#play .pause,.playing #play .start{display:none}
+.playing #play .pause{display:block}
+.hint{height:17px;font-size:12px;color:#f3f8fb;letter-spacing:.012em;gap:13px;text-shadow:0 1px 5px #000e;white-space:nowrap}
+.hint b{font-weight:600}
+.hint span+span:before{content:"·";padding-right:13px}
+#seek{gap:11px;font-size:12px;min-width:min(395px,65vw);padding:0 12px 0 5px;font-variant-numeric:tabular-nums}
+input{width:100%;cursor:pointer;accent-color:var(--ice);height:14px}
+#seek,#slate,#return{display:none}
+.tour #stations,.tour #tips{display:none}
+.tour #seek,.tour #slate,.tour #return{display:flex}
+#slate{font-weight:520;text-shadow:0 1px 5px #000,0 0 13px #000;gap:10px;letter-spacing:.012em}
+#counter{color:var(--ice);font:500 12px ui-monospace,monospace;letter-spacing:.085em}
+#slate em{height:10px;width:1px;background:#ffffff90}
+#return{color:var(--muted)}
+.clean .hud,.quiet .hud{opacity:0;pointer-events:none}
+.clean .hud *,.quiet .hud *{pointer-events:none}
+.quiet #lab{cursor:none}
+#restore{display:none;position:fixed;bottom:20px;right:20px;border-radius:10px;opacity:.6}
+.clean:not(.quiet) #restore{display:flex}
+dialog{width:min(434px,93vw);color:#fff;padding:26px;border-radius:22px;background-color:#0e1921f7!important;user-select:text}
+dialog::backdrop{background:#0309107d;backdrop-filter:blur(5px)}
+dialog h2{font-size:21px;margin:0 0 20px;font-weight:570;letter-spacing:-.03em}
+dialog p{color:#b2c1cb;font-size:13px;line-height:1.55;margin:16px 0 0}
+dialog .icon{position:absolute;right:14px;top:14px}
+dl{margin:0;display:grid;grid-template-columns:1.1fr 1fr}
+dt,dd{margin:0;border-top:1px solid #ffffff1a;padding:9px 0;font-size:13px}
+dd{color:var(--ice);text-align:right}
+#load{background:linear-gradient(#07101999,#071019d9),url('preview.jpg') center/cover!important}#watch{color:#89f0d8;position:absolute;bottom:18%;font-size:16px}#load{position:fixed;inset:0;display:grid;place-items:center;background:#0d1720;transition:opacity .45s;z-index:10}
+#load.done{opacity:0;pointer-events:none}
+#loading{letter-spacing:.12em;text-transform:uppercase;font-size:11px;line-height:1.6;max-width:85%;text-align:center}
+#loading:before{display:block;content:"";width:27px;height:27px;border:2px solid #89f0d839;border-top-color:var(--ice);margin:0 auto 20px;border-radius:50%;animation:load 1.2s linear infinite}
+#loading.error:before{display:none}
+@keyframes load{to{transform:rotate(360deg)}}
+@media(max-width:855px){nav button{padding:0 10px}.brand{gap:10px}.mark{width:34px}.tools button{padding:0 9px}.tools .icon{padding:0}#stations button svg{display:none}.hint span:last-child{display:none}}
+@media(max-width:670px){
+ header{align-items:flex-start;top:16px}.brand small{font-size:8px;margin-top:3px}.mark{display:none}.brand strong{font-size:16px}
+ .tools{gap:5px}.cluster{padding:2px;gap:0;border-radius:12px}.tools button{padding:0;width:35px;height:36px}.cluster .divider{display:none}.tools button span{display:none}
+ nav{padding:5px;gap:2px;border-radius:14px}nav button{height:46px;padding:0 9px;font-size:12px}.divider{margin:0 1px}
+ #play{min-width:42px;padding:0 10px}#play span{display:none}#stations button{height:46px;font-size:10px;padding:0 7px;flex-direction:column;gap:4px}
+ #stations button svg{display:block;width:17px;height:17px}
+ .hint{font-size:11px}.hint span:not(:first-child){display:none}
+ #seek{min-width:0;width:55vw;gap:5px;padding:0 6px}
+ #return{width:34px;padding:0}#return span{display:none}#slate{font-size:12px}footer{gap:8px;bottom:14px}
+}
+@media(max-width:425px){.brand small{font-size:7px;letter-spacing:.08em}.tools .icon{width:31px}.brand strong{font-size:14px}#stations button{padding:0 5px}#stations{gap:0}.divider{display:none}header{left:10px;right:10px}#play{min-width:35px;padding:0 7px}}
+@media(max-width:365px){.brand{display:none}header{justify-content:flex-end}#stations button{font-size:9px;padding:0 4px}}
+@media(max-height:480px){.hint{display:none}header{top:10px}footer{bottom:10px}.brand small{display:none}nav{padding:4px}nav button{height:32px}.cluster{padding:2px}}
+
+[hidden]{display:none!important}
+#paths[aria-expanded=true],#mapTabs [aria-pressed=true]{color:var(--ice);background:#89f0d822}
+#paths{color:var(--ice)}
+#routing,#plan{position:fixed;top:84px;right:clamp(15px,3vw,42px);width:296px;max-height:calc(100dvh - 202px);overflow:auto;border-radius:18px;padding:14px 17px 16px;background:rgba(10,20,29,.93);scrollbar-width:thin}
+.title{display:flex;align-items:center;gap:3px}.title strong{margin-right:auto;font-size:14px;font-weight:560}
+.title button{font-size:12px;color:var(--ice);padding:0 8px;height:28px}.title .icon{width:28px;padding:0;color:#c5d0de}
+#routing label{display:flex;align-items:center;justify-content:space-between;font-size:12px;color:#d3dce5;margin:9px 0}
+select{min-width:160px;max-width:166px;cursor:pointer;border:1px solid #ffffff26;border-radius:7px;font:inherit;color:white;padding:7px 5px;background:#ffffff0d}select option,select optgroup{background:#142432}select:focus-visible{outline:1.5px solid var(--ice)}
+#routing p,#plan p{font-size:12px;color:#c2d0d8;line-height:1.5;margin:9px 0 0}#routing #bInput{color:#91dfd1}
+.rule{height:1px;background:var(--hair);margin:13px 0 9px}
+#legend{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin-top:5px}
+#legend button{justify-content:start;padding:0 9px;background:#ffffff0a;font-size:12px;height:32px;border:1px solid transparent;border-radius:8px}
+#legend button:before{content:"";display:block;width:15px;height:2px;background:var(--color);box-shadow:0 0 7px var(--color)}
+#legend [aria-pressed=true]{background:#ffffff13;color:white}#legend [aria-pressed=false]{opacity:.55}
+#legend button:hover{border-color:var(--color)}
+#mapButton{margin-top:13px;width:100%;height:36px;background:#89f0d81d;color:var(--ice);font-size:12px;justify-content:space-between}
+#plan{left:clamp(15px,3vw,42px);right:auto;width:min(940px,calc(94vw - 320px));top:50%;transform:translateY(-51%);z-index:2}
+#mapTabs{display:flex;gap:4px;margin-top:8px}#mapTabs button{font-size:12px;height:30px;background:#ffffff08}
+#mapContent{overflow:auto;margin-top:10px;border:1px solid var(--hair);border-radius:10px}
+#mapContent svg{display:block;min-width:625px;width:100%;font-family:inherit}
+#mapContent g[role=button]{cursor:pointer}
+#mapContent g[role=button]:hover text,#mapContent g[role=button]:focus text{fill:#fff;font-weight:650}
+#tags{position:fixed;inset:0;pointer-events:none;z-index:1}
+#tags button{border:1px solid #ffffff54;border-radius:6px;color:white;position:absolute;background:#0c1b29e6;height:24px;padding:0 7px;font-size:11px;pointer-events:auto;box-shadow:0 2px 6px #0003;transform:translate(-50%,-100%);font-weight:500}
+#tags button:hover{color:#061b20;background:#a7efde}
+#tags button:after,#tags button:before{content:"";position:absolute;left:50%;height:var(--stem);width:1px;top:100%;background:#e5fbff;pointer-events:none}
+#tags button:after{height:5px;width:5px;border-radius:50%;top:calc(100% + var(--stem) - 2px);transform:translateX(-2px);background:var(--pin);box-shadow:0 0 0 1px #0009}
+header,footer,#routing,#restore{z-index:2}
+.clean #tags,.quiet #tags,.cinema #tags{display:none}
+nav button{padding:0 12px;height:40px;font-size:12px}
+@media(max-width:1130px){#stations button svg{display:none}nav button{padding:0 10px}}
+@media(max-width:930px){.tools button span{display:none}#paths span{display:inline}#stations{min-width:0;overflow-x:auto;scrollbar-width:none}#stations button{padding:0 9px}#play{min-width:42px}#play span{display:none}footer{width:max-content}}
+@media(max-width:770px){#plan{width:calc(100vw - 30px);z-index:4;background:#0e1a24;left:15px}#stations button{font-size:11px;padding:0 9px}#routing{top:67px;max-height:calc(100dvh - 174px)}}
+@media(max-width:670px){#paths span{display:none}.tools .icon,.tools button{width:32px}#stations button{gap:3px;font-size:11px}#stations button svg{display:block}.brand strong{font-size:14px}.brand small{display:none}}
+@media(max-width:430px){#fullscreen{display:none}#stations{justify-content:flex-start}#stations button{padding:0 7px}.brand strong{max-width:95px}}
+@media(max-height:510px){#routing,#plan{top:59px;max-height:calc(100dvh - 125px);transform:none}}
+#stages{border-top:1px solid var(--hair);padding-top:12px;margin-top:13px;font-size:12px}
+#stages summary{cursor:pointer;color:#e1e9ee;letter-spacing:.01em}
+#stages div{display:flex;align-items:center;justify-content:space-between;margin:7px 0 0}
+#stages button{font-size:12px;color:var(--ice);padding:0;height:26px}
+#stages output{font:11px ui-monospace,monospace;color:#c5d7e4}
+#stages input{width:100%;margin:3px 0}
+#routing{max-height:calc(100dvh - 184px)}
+@media(max-height:760px){#routing{padding:10px 15px 12px}#routing label{margin:6px 0}#routing p{margin:5px 0 0}#stages{margin-top:9px;padding-top:9px}#routing .rule{margin:9px 0 6px}#mapButton{margin-top:9px;height:34px}}
+@media(max-height:510px){#routing{max-height:calc(100dvh - 125px)}}
+#mapTabs{overflow-x:auto}#mapTabs button{padding:0 12px}#mapTabs button:hover{box-shadow:inset 0 0 0 1px #bcfff155}
+@media(max-width:500px){#mapTabs button{font-size:11px;padding:0 8px}}
+</style>
+</head>
+<body>
+<canvas id="lab" aria-label="3D cryogenic optics lab. Drag to orbit. Press question mark for movement controls."></canvas>
+<video muted playsinline preload="none" id="film" aria-hidden="true"></video>
+<div id="tags" aria-label="Component labels"></div>
+<div id="shade" class="hud"></div>
+<header class="hud">
+<div class="brand"><svg class="mark" viewBox="0 0 44 44" fill="none" stroke-width="1.8" stroke-linejoin="round"><g stroke="white"><path d="M22 2 39.32 12V32L22 42 4.68 32V12Z"/><path d="M4.7 12 22 22V42M39.3 12 22 22"/></g><path d="M22 2V12L13.35 17V27L22 32 30.65 27V17Z" stroke="#89f0d8" fill="#89f0d830"/></svg>
+<div><strong>Hafezi Optics Lab</strong><small>BLUEFORS &nbsp; / &nbsp; FREE-SPACE OPTICS</small></div></div>
+<div class="tools">
+<div class="cluster glass">
+<button id="paths" aria-controls="routing" aria-expanded="false" title="Choose sources and trace light (P)"><svg viewBox="0 0 24 24"><path d="M2 6h5m4 0h11M2 17h11m4 0h5"/><circle cx="9" cy="6" r="2.4"/><circle cx="15" cy="17" r="2.4"/></svg><span>Optical paths</span></button>
+<button id="labels" aria-label="Component labels" title="Show component labels (N)" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M11 3H3v8l10 10 8-8Z"/><circle cx="7.5" cy="7.5" r="1.45"/></svg><span>Labels</span></button>
+<span class="divider"></span>
+<button class="icon" id="beams" aria-label="Beam paths" title="Beam paths (B)" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M3 6h14L7 18h14M2 3v6M22 15v6M14 3l6 6M4 15l6 6"/></svg></button>
+<button id="shell" aria-label="Cutaway" title="Show or hide the vacuum jacket (C)" aria-pressed="false"><svg viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="7.5" ry="3"/><path d="M4.5 5v14c0 4 15 4 15 0V5M12 8v14m0-5q6 0 7.5-2.5M12 13q6 0 7.5-2.5"/></svg><span>Cutaway</span></button>
+<span class="divider"></span>
+<button class="icon" id="dim" aria-label="Dim room lights" title="Dim lights (L)" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M20.6 14A9 9 0 0 1 10 3.4 9 9 0 1 0 20.6 14Z"/><path d="M17.5 3v5m-2.5-2.5h5"/></svg></button>
+</div>
+<div class="cluster glass">
+<button class="icon" id="help" aria-label="Navigation help" title="Navigation help (?)"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.3 9a2.7 2.7 0 1 1 4.2 2.3c-1.25.78-1.5 1.29-1.5 2.3M12 17v.02"/></svg></button>
+<button class="icon" id="fullscreen" aria-label="Full screen" title="Full screen (F)"><svg viewBox="0 0 24 24"><path d="M3 9V3h6m6 0h6v6M3 15v6h6m6 0h6v-6"/></svg></button>
+</div></div>
+</header>
+<aside class="glass hud" id="routing" hidden aria-label="Optical paths">
+<div class="title"><strong>Optical paths</strong><button id="resetPath" title="Restore M² and Michelson">Reset</button><button id="closePaths" class="icon" aria-label="Close optical paths"><svg viewBox="0 0 24 24"><path d="M5 5l14 14M5 19 19 5"/></svg></button></div>
+<label>Shared laser<select id="source">
+<option value="m2">M² SolsTiS</option><option value="opa1">Astrella → OPA 1</option><option value="opa2">Astrella → OPA 2</option><option value="cham">Chameleon</option><option value="tsu">Tsunami</option><option value="opo">OPO</option></select></label>
+<label id="pumpRow" hidden>OPO pump<select id="pump"><option value="cham">Chameleon</option><option value="tsu">Tsunami</option></select></label>
+<label>Input to A<select id="local"><option value="shared">Shared laser</option><option value="hene">HeNe · 632.8 nm</option><option value="white">W · white light</option></select></label>
+<label>Return at A<select id="returnPath"><option value="mic">Michelson</option><option value="direct">Direct bypass</option></select></label>
+<p id="bInput"></p>
+<div class="rule"></div>
+<div class="title"><strong>Trace light</strong><button id="allRays">Show all</button></div>
+<div id="legend">
+<button data-ray="exc" style="--color:#ff8056">Excitation</button>
+<button data-ray="det" style="--color:#47efb2">Detection</button>
+<button data-ray="camray" style="--color:#59bdff">AmScope</button>
+<button data-ray="pump" style="--color:#c19aff">Pump</button>
+</div>
+<p id="pathDescription"></p>
+<div class="rule"></div>
+<label>Inspect<select id="detailView"><option value="">Choose a view</option>
+<optgroup label="Shared bench"><option value="10">Astrella · OPAs</option><option value="11">Ti:sapphire · OPO</option><option value="12">M² SolsTiS</option><option value="13">Periscope A</option><option value="14">Periscope B</option></optgroup>
+<optgroup label="Bluefors A"><option value="15">Double deck</option><option value="16">HeNe · W lamp</option><option value="17">Polarization · EOM</option><option value="3">BS1 · BS2 · camera</option><option value="18">AOM · dump</option><option value="19">Michelson · APD</option><option value="5">Slit · CCD</option></optgroup>
+<optgroup label="Bluefors B"><option value="20">Double deck</option><option value="21">SLM relay</option><option value="22">Optical window</option><option value="23">Slit · CCD</option><option value="24">Cold stages</option></optgroup>
+</select></label>
+<button id="mapButton" aria-expanded="false" aria-controls="plan">View optical schematic <span>↗</span></button>
+<details id="stages">
+<summary>Move delay stages</summary>
+<p>Drag to move a carriage. Select its name to bring the optics into view.</p>
+<div><button data-stage="0">Michelson ↗</button><output for="scan0">0 mm</output></div>
+<input type="range" id="scan0" aria-label="Michelson stage displacement in millimetres" min="-140" max="90" value="0" step="1">
+<div><button data-stage="1">OPA 1 ↗</button><output for="scan1">0 mm</output></div>
+<input type="range" id="scan1" aria-label="OPA 1 stage displacement in millimetres" min="-145" max="62" value="0" step="1">
+<div><button data-stage="2">OPA 2 ↗</button><output for="scan2">0 mm</output></div>
+<input type="range" id="scan2" aria-label="OPA 2 stage displacement in millimetres" min="-111" max="142" value="0" step="1">
+</details>
+</aside>
+<section id="plan" hidden class="hud glass" aria-label="Optical schematic">
+<div class="title"><strong>Optical schematic</strong><button id="closePlan" aria-label="Close schematic" class="icon"><svg viewBox="0 0 24 24"><path d="M5 5l14 14M5 19 19 5"/></svg></button></div>
+<div id="mapTabs"><button data-map="room">Layout</button><button data-map="a">Deck A</button><button data-map="s">Shared table</button><button data-map="b">Deck B</button></div>
+<div id="mapContent"></div><p id="mapInfo"></p>
+</section>
+<footer class="hud">
+<div class="hint" id="tips"><span>Drag to orbit &nbsp;·&nbsp; Scroll to zoom</span><span>Double-click to focus</span><span>W A S D to move</span></div>
+<div id="slate"><span id="counter">01 / 13</span><em></em><span id="shotName">The laboratory</span></div>
+<nav class="glass" aria-label="Camera positions">
+<button id="play" aria-label="Play tour" title="Play or pause tour (Space)"><svg class="start" viewBox="0 0 24 24"><path d="M6 4q0-2 2-1l13 8q1.5 1 0 2L8 21q-2 1-2-1Z"/></svg><svg class="pause" viewBox="0 0 24 24"><path d="M5 4h5v16H5zM14 4h5v16h-5z"/></svg><span>Play tour</span></button>
+<span class="divider"></span>
+<div id="stations">
+<button data-view="0" title="Lab overview (1)" aria-current="true"><svg viewBox="0 0 24 24"><path d="M3 6.5 12 2l9 4.5v11L12 22l-9-4.5ZM3 6.5l9 4.7 9-4.7M12 11.2v10.3"/></svg>Lab</button>
+<button data-view="1" title="Shared laser bench (2)"><svg viewBox="0 0 24 24"><path d="M2 9h9v6H2zm9 3h11m-6-4 4-4m-4 12 4 4"/></svg>Lasers</button>
+<button data-view="2" title="A · modulated excitation and collection (3)"><svg viewBox="0 0 24 24"><path d="m2.5 8 9.5-5 9.5 5-9.5 5ZM3 13l9 5 9-5M3 17l9 5 9-5"/></svg>Deck A</button>
+<button data-view="3" title="Window · splitters and AmScope (4)"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3"/></svg>Window</button>
+<button data-view="4" title="Michelson and detectors (5)"><svg viewBox="0 0 24 24"><path d="M2 12h20M5 5l6 14M13 5l6 14"/><circle cx="12" cy="12" r="3"/></svg>Detection</button>
+<button data-view="5" title="SP-2750 and entrance slit (6)"><svg viewBox="0 0 24 24"><path d="M2 11h9l10-7m-10 7 10 1m-10-1 10 9M7 5l6 13"/></svg>Acton</button>
+<button data-view="6" title="Timing and RF rack (7)"><svg viewBox="0 0 24 24"><path d="M4 3h16v18H4zM4 9h16M4 15h16M7 6h3m-3 6h3m-3 6h3"/></svg>RF rack</button>
+<button data-view="7" title="B · folded SLM relay (8)"><svg viewBox="0 0 24 24"><path d="m2.5 8 9.5-5 9.5 5-9.5 5ZM3 13l9 5 9-5M3 17l9 5 9-5"/></svg>Deck B</button>
+<button data-view="8" title="Bluefors A (9)"><svg viewBox="0 0 24 24"><ellipse cx="12" cy="4.5" rx="6.5" ry="2.5"/><path d="M5.5 4.5V19c0 3.5 13 3.5 13 0V4.5M5.5 14c0 3.5 13 3.5 13 0"/></svg>Bluefors</button>
+<button data-view="9" title="Internal stages (0)"><svg viewBox="0 0 24 24"><path d="M3 4h18M5 9h14M5 15h14M8 20h8M8 4v11m8-11v11m-6 0v5m4-5v5"/></svg>Inside</button>
+</div>
+<div id="seek"><span id="clock">0:00</span><input type="range" aria-label="Tour position" min="0" max="40" step="0.01" value="0"><span id="end">0:40</span></div>
+<button id="return" title="Explore from here (Esc)" aria-label="Explore from here"><svg viewBox="0 0 24 24"><path d="M5 5l14 14M5 19 19 5"/></svg><span>Explore</span></button>
+</nav>
+</footer>
+<button id="restore" class="glass">Show controls</button>
+<dialog id="guide" class="glass">
+<button class="icon" id="dismiss" aria-label="Close help"><svg viewBox="0 0 24 24"><path d="M5 5l14 14M5 19 19 5"/></svg></button>
+<h2>Explore the lab</h2>
+<dl>
+<dt>Orbit around a point</dt><dd>Drag</dd>
+<dt>Pan</dt><dd>Right-drag or two fingers</dd>
+<dt>Move closer or back</dt><dd>Scroll or pinch</dd>
+<dt>Inspect a part</dt><dd>Double-click or double-tap</dd>
+<dt>Go to a spot on the floor</dt><dd>Double-click or double-tap</dd>
+<dt>Move through the room</dt><dd>W A S D</dd>
+<dt>Look around</dt><dd>Arrow keys or Alt-drag</dd>
+<dt>Lower or raise eye level</dt><dd>Q / E</dd>
+<dt>Jump to a view</dt><dd>1 – 9, 0</dd>
+<dt>Play or pause</dt><dd>Space</dd>
+<dt>Hide controls</dt><dd>H</dd>
+<dt>Reset camera and tour</dt><dd>1</dd>
+</dl>
+<p>Drag during the film to switch to live 3D at the same viewpoint. Resume tour returns to that moment. Choose Inside to examine the gold stages or use Cutaway to remove the jacket from any view.</p>
+<p>Use Optical paths (P) to switch the shared laser, the local source at A or the Michelson arm. Toggle labels (N) and select a name to inspect that component. Press B to hide the light paths.</p>
+<p>The model combines the lab photos and schematic with manufacturer drawings. Equipment positions, internal stages, folds and clearances are approximate. Beam colors indicate function. The common path and AOM branches are separated slightly for visibility.</p>
+</dialog>
+<div id="load"><div id="loading">Preparing the lab</div><a href="tour.mp4" id="watch" hidden>Watch the 40-second film</a><noscript><a style="color:#89f0d8" href="tour.mp4">Enable JavaScript to explore in 3D, or watch the film</a></noscript></div>
+<script defer src="lab.js"></script>
+<script defer src="player.js"></script>
+</body>
+</html>
