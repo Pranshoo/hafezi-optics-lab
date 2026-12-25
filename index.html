@@ -151,10 +151,46 @@ nav button{padding:0 12px;height:40px;font-size:12px}
 @media(max-height:510px){#routing{max-height:calc(100dvh - 125px)}}
 #mapTabs{overflow-x:auto}#mapTabs button{padding:0 12px}#mapTabs button:hover{box-shadow:inset 0 0 0 1px #bcfff155}
 @media(max-width:500px){#mapTabs button{font-size:11px;padding:0 8px}}
+
+#navigation,#travel{position:fixed;left:clamp(15px,3vw,42px);display:flex;z-index:2;pointer-events:none}
+#navigation{top:88px;flex-direction:column;align-items:flex-start;gap:10px}
+.modebar,#floorMap,#stick,.vertical,#shareBox{pointer-events:auto}
+#shareBox{width:min(304px,89vw);padding:11px 14px;border-radius:15px;background:#0b1721ed}
+#shareBox input{color:#e2eff5;border:1px solid #7ba2ba66;background:#0e1c26;font:12px system-ui;width:100%;height:32px;border-radius:7px;padding:0 8px;margin:6px 0;user-select:text}
+#shareBox p{font-size:12px;line-height:1.45;color:#cfdae1;margin:2px 0 4px}
+#shareCopy{font-weight:600}
+@media(max-width:360px){.modebar button:not(.icon) svg{display:none}}
+.modebar{display:flex;align-items:center;border-radius:14px;padding:4px;gap:2px}
+.modebar button{height:33px;padding:0 10px;font-size:12px;gap:6px}
+.modebar .icon{width:34px;padding:0}
+.modebar button[aria-pressed=true]{background:#8cf1d7;color:#0c3027}
+#floorMap{padding:8px 11px 10px;border-radius:16px;width:210px;background:#0b1721ed}
+#floorMap .title strong{font-size:12px}
+#altitude,.mapFooter{font-size:11px;color:#c2d0db}
+.mapFooter{text-align:center;margin:4px 0 1px}
+#floorPlan{cursor:crosshair;display:block;width:100%;margin-top:4px;touch-action:none}
+#travel{bottom:130px;align-items:center;gap:10px}
+#stick{width:92px;height:92px;border:1px solid #ffffff78;border-radius:50%;background:#0a1825a8;display:grid;place-items:center;position:relative;cursor:grab;box-shadow:0 4px 20px #09132130;touch-action:none}
+#stick svg{position:absolute;inset:0}
+#knob{width:29px;height:29px;border-radius:50%;background:#ecf6f9cf;border:1px solid #fcffffa1;box-shadow:0 2px 6px #12283e44;pointer-events:none}
+#stick.active{cursor:grabbing;border-color:var(--ice)}
+#stick.active #knob{background:var(--ice)}
+.vertical{padding:2px;border-radius:12px}
+.vertical button{width:32px;height:36px;padding:0;touch-action:none}
+.vertical button:active{background:var(--ice);color:#08231f}
+#travel{opacity:.8}#travel:hover{opacity:1}
+.tour #travel,.tour #navigation,.clean #navigation,.clean #travel,.planning #navigation,.planning #travel{display:none}
+#focusMark{position:fixed;pointer-events:none;transform:translate(-50%,-50%);width:16px;height:16px;border:1px solid #ebfffa;border-radius:100%;box-shadow:0 0 2px #111a,inset 0 0 2px #111a}
+#focusMark:before{content:"";position:absolute;top:6px;left:6px;width:2px;height:2px;border-radius:100%;background:#afffe8}
+#shutter{position:fixed;inset:0;pointer-events:none;background:#081620;opacity:0}
+@media(max-width:1000px){#navigation{top:82px}.modebar button{font-size:12px;height:30px;padding:0 9px}#travel{bottom:120px}}
+@media(max-width:770px){.routingOpen #navigation,.routingOpen #travel{display:none}#navigation{top:66px;left:13px}.modebar button{padding:0 8px;gap:5px}.modebar{padding:3px}.modebar button svg{width:15px}#travel{bottom:111px;left:13px}#stick{height:82px;width:82px}#floorMap{width:185px}.hint{font-size:10px}}
+@media(max-height:590px){#navigation{top:64px}#travel{bottom:78px}#floorMap{width:160px}#floorMap .mapFooter{display:none}body:has(#floorMap:not([hidden])) #travel{display:none}}
+@media(max-height:430px){#floorMap{position:fixed;top:63px;left:calc(50% - 77px);width:152px}.modebar button{height:26px}.modebar button:not(.icon) svg{display:none}}
 </style>
 </head>
 <body>
-<canvas id="lab" aria-label="3D cryogenic optics lab. Drag to orbit. Press question mark for movement controls."></canvas>
+<canvas id="lab" aria-label="3D cryogenic optics lab. Drag to look around. Scroll toward any component. Press question mark for movement controls."></canvas>
 <video muted playsinline preload="none" id="film" aria-hidden="true"></video>
 <div id="tags" aria-label="Component labels"></div>
 <div id="shade" class="hud"></div>
@@ -176,6 +212,41 @@ nav button{padding:0 12px;height:40px;font-size:12px}
 <button class="icon" id="fullscreen" aria-label="Full screen" title="Full screen (F)"><svg viewBox="0 0 24 24"><path d="M3 9V3h6m6 0h6v6M3 15v6h6m6 0h6v-6"/></svg></button>
 </div></div>
 </header>
+<aside id="navigation" class="hud" aria-label="Movement">
+<div class="glass modebar">
+<button data-mode="walk" title="Walk at eye level (G)" aria-pressed="false"><svg viewBox="0 0 24 24"><circle cx="14" cy="4" r="2"/><path d="m5 13 3-5 5-1 3 5 4 1m-7-6-2 7 4 3 2 5m-6-8-2 4-5 3"/></svg>Walk</button>
+<button data-mode="fly" title="Fly in any direction (V)" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M21 3 3 10l7 3 3 8L21 3ZM10 13 21 3"/></svg>Fly</button>
+<button data-mode="orbit" title="Orbit the item in view (O)" aria-pressed="false"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.5"/><ellipse cx="12" cy="12" rx="11" ry="5.8" transform="rotate(-32 12 12)"/></svg>Orbit</button>
+<span class="divider"></span>
+<button id="mapToggle" aria-label="Floor map" aria-pressed="false" title="Move using the floor map (M)" class="icon"><svg viewBox="0 0 24 24"><path d="M2 5l7-2 6 3 7-2v15l-7 2-6-3-7 2zm7-2v15m6-12v15"/></svg></button>
+<button title="Share this view" aria-label="Share this view" aria-controls="shareBox" aria-expanded="false" id="share" class="icon" hidden><svg viewBox="0 0 24 24"><path d="m10 13 4-4m-5 1-3 3a4 4 0 0 0 5.7 5.7l3.4-3.4m-6.2-6.6 3.4-3.4a4 4 0 1 1 5.7 5.7l-3 3"/></svg></button>
+</div>
+<div class="glass" id="shareBox" hidden>
+<div class="title"><strong>Share this view</strong><button id="shareCopy">Copy link</button><button class="icon" id="shareClose" aria-label="Close share panel"><svg viewBox="0 0 24 24"><path d="M5 5l14 14M5 19 19 5"/></svg></button></div>
+<input id="shareUrl" type="text" readonly aria-label="Link to current view">
+<p id="shareStatus" role="status">Opens at this angle with the same light paths and stage positions.</p>
+</div>
+<div class="minimap glass" id="floorMap" hidden>
+<div class="title"><strong>Floor map</strong><span id="altitude"></span><button id="mapClose" class="icon" aria-label="Close floor map"><svg viewBox="0 0 24 24"><path d="M5 5l14 14M5 19 19 5"/></svg></button></div>
+<svg id="floorPlan" viewBox="0 0 211 183" role="img" aria-label="Pick any aisle to walk there or a bench to inspect it">
+<rect x="2" y="2" width="207" height="178" fill="#1c2a35" rx="6" stroke="#486476"/>
+<g fill="#405465" stroke="#8297a6" stroke-width=".8">
+<rect x="43" y="68" width="24" height="43" rx="2"/><rect x="144" y="68" width="24" height="43" rx="2"/>
+<rect x="67" y="70" width="77" height="39" rx="2"/>
+<circle cx="55" cy="57" r="7"/><circle cx="156" cy="57" r="7"/>
+<rect x="49" y="114" width="10" height="9" rx="1.4"/>
+</g>
+<g fill="#d7e7ea" font-size="9" font-weight="600" text-anchor="middle"><text x="55" y="92">A</text><text x="156" y="92">B</text><text x="105" y="92">Lasers</text></g>
+<g id="locator"><path d="M0 0l-13 -24q13 -6 26 0Z" fill="#90fce2" opacity=".25"/><path d="M0 -9 5 5 0 3 -5 5Z" fill="#a2ffe7" stroke="#0c362f" stroke-width="1"/></g>
+</svg><div class="mapFooter">Select an aisle or a bench</div>
+</div>
+</aside>
+<div id="travel" class="hud" aria-label="Move without a keyboard">
+<div id="stick" role="group" aria-label="Drag joystick to move" title="Drag to move"><svg viewBox="0 0 90 90"><path d="m39 14 6-6 6 6M14 39l-6 6 6 6M39 76l6 6 6-6M76 39l6 6-6 6" stroke="white" fill="none" opacity=".9" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round"/></svg><span id="knob"></span></div>
+<div class="vertical glass"><button title="Rise (E)" aria-label="Rise" data-lift="1"><svg viewBox="0 0 24 24"><path d="M12 20V4m-7 7 7-7 7 7"/></svg></button><button title="Go down (Q)" aria-label="Descend" data-lift="-1"><svg viewBox="0 0 24 24"><path d="M12 4v16m-7-7 7 7 7-7"/></svg></button></div>
+</div>
+<div id="focusMark" hidden></div>
+<div id="shutter"></div>
 <aside class="glass hud" id="routing" hidden aria-label="Optical paths">
 <div class="title"><strong>Optical paths</strong><button id="resetPath" title="Restore M² and Michelson">Reset</button><button id="closePaths" class="icon" aria-label="Close optical paths"><svg viewBox="0 0 24 24"><path d="M5 5l14 14M5 19 19 5"/></svg></button></div>
 <label>Shared laser<select id="source">
@@ -217,7 +288,7 @@ nav button{padding:0 12px;height:40px;font-size:12px}
 <div id="mapContent"></div><p id="mapInfo"></p>
 </section>
 <footer class="hud">
-<div class="hint" id="tips"><span>Drag to orbit &nbsp;·&nbsp; Scroll to zoom</span><span>Double-click to focus</span><span>W A S D to move</span></div>
+<div class="hint" id="tips"><span>Drag to look &nbsp;·&nbsp; Scroll to zoom</span><span>Double-click to focus</span><span>W A S D to move</span></div>
 <div id="slate"><span id="counter">01 / 13</span><em></em><span id="shotName">The laboratory</span></div>
 <nav class="glass" aria-label="Camera positions">
 <button id="play" aria-label="Play tour" title="Play or pause tour (Space)"><svg class="start" viewBox="0 0 24 24"><path d="M6 4q0-2 2-1l13 8q1.5 1 0 2L8 21q-2 1-2-1Z"/></svg><svg class="pause" viewBox="0 0 24 24"><path d="M5 4h5v16H5zM14 4h5v16h-5z"/></svg><span>Play tour</span></button>
@@ -226,7 +297,7 @@ nav button{padding:0 12px;height:40px;font-size:12px}
 <button data-view="0" title="Lab overview (1)" aria-current="true"><svg viewBox="0 0 24 24"><path d="M3 6.5 12 2l9 4.5v11L12 22l-9-4.5ZM3 6.5l9 4.7 9-4.7M12 11.2v10.3"/></svg>Lab</button>
 <button data-view="1" title="Shared laser bench (2)"><svg viewBox="0 0 24 24"><path d="M2 9h9v6H2zm9 3h11m-6-4 4-4m-4 12 4 4"/></svg>Lasers</button>
 <button data-view="2" title="A · modulated excitation and collection (3)"><svg viewBox="0 0 24 24"><path d="m2.5 8 9.5-5 9.5 5-9.5 5ZM3 13l9 5 9-5M3 17l9 5 9-5"/></svg>Deck A</button>
-<button data-view="3" title="Window · splitters and AmScope (4)"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3"/></svg>Window</button>
+<button data-view="3" title="Window · splitters and AmScope (4)"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3"/></svg>Viewport</button>
 <button data-view="4" title="Michelson and detectors (5)"><svg viewBox="0 0 24 24"><path d="M2 12h20M5 5l6 14M13 5l6 14"/><circle cx="12" cy="12" r="3"/></svg>Detection</button>
 <button data-view="5" title="SP-2750 and entrance slit (6)"><svg viewBox="0 0 24 24"><path d="M2 11h9l10-7m-10 7 10 1m-10-1 10 9M7 5l6 13"/></svg>Acton</button>
 <button data-view="6" title="Timing and RF rack (7)"><svg viewBox="0 0 24 24"><path d="M4 3h16v18H4zM4 9h16M4 15h16M7 6h3m-3 6h3m-3 6h3"/></svg>RF rack</button>
@@ -243,12 +314,15 @@ nav button{padding:0 12px;height:40px;font-size:12px}
 <button class="icon" id="dismiss" aria-label="Close help"><svg viewBox="0 0 24 24"><path d="M5 5l14 14M5 19 19 5"/></svg></button>
 <h2>Explore the lab</h2>
 <dl>
-<dt>Orbit around a point</dt><dd>Drag</dd>
+<dt>Walk / fly / orbit</dt><dd>G / V / O</dd>
+<dt>Look around or orbit</dt><dd>Drag</dd>
+<dt>Move to another aisle</dt><dd>Floor map (M)</dd>
 <dt>Pan</dt><dd>Right-drag or two fingers</dd>
-<dt>Move closer or back</dt><dd>Scroll or pinch</dd>
+<dt>Zoom at the pointer</dt><dd>Scroll or pinch</dd>
 <dt>Inspect a part</dt><dd>Double-click or double-tap</dd>
 <dt>Go to a spot on the floor</dt><dd>Double-click or double-tap</dd>
-<dt>Move through the room</dt><dd>W A S D</dd>
+<dt>Move through the room</dt><dd>W A S D or joystick</dd>
+<dt>Fast / precision movement</dt><dd>Hold Shift / Z</dd>
 <dt>Look around</dt><dd>Arrow keys or Alt-drag</dd>
 <dt>Lower or raise eye level</dt><dd>Q / E</dd>
 <dt>Jump to a view</dt><dd>1 – 9, 0</dd>
@@ -256,6 +330,7 @@ nav button{padding:0 12px;height:40px;font-size:12px}
 <dt>Hide controls</dt><dd>H</dd>
 <dt>Reset camera and tour</dt><dd>1</dd>
 </dl>
+<p>Walk stays at eye level in the aisles. Fly travels in the direction you’re looking. Hold E or Q to change height. Double-click an object to orbit around it, or double-click the floor to walk there. A movement key or the joystick releases the orbit.</p>
 <p>Drag during the film to switch to live 3D at the same viewpoint. Resume tour returns to that moment. Choose Inside to examine the gold stages or use Cutaway to remove the jacket from any view.</p>
 <p>Use Optical paths (P) to switch the shared laser, the local source at A or the Michelson arm. Toggle labels (N) and select a name to inspect that component. Press B to hide the light paths.</p>
 <p>The model combines the lab photos and schematic with manufacturer drawings. Equipment positions, internal stages, folds and clearances are approximate. Beam colors indicate function. The common path and AOM branches are separated slightly for visibility.</p>
